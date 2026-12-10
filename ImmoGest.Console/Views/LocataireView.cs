@@ -35,9 +35,14 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
             else if (choix == 7)
             {
                 int id = SaisieConsole.LireEntier("Identifiant du locataire : ");
+                ConsoleUi.AnimerChargement("Chargement des contrats du locataire");
                 List<ContratLocation> contrats = _controller.ConsulterContrats(id);
-                foreach (ContratLocation contrat in contrats)
-                    Console.WriteLine(contrat.Id + " - Bien " + contrat.Bien.Id + " - " + contrat.Statut);
+                var lignes = new List<string[]>();
+                foreach (ContratLocation c in contrats)
+                {
+                    lignes.Add(new[] { c.Id.ToString(), $"Bien #{c.Bien.Id}", c.Statut.ToString(), c.DateDebut.ToShortDateString(), c.DateFin.ToShortDateString() });
+                }
+                ConsoleUi.AfficherTableau($"Contrats du locataire #{id}", new[] { "ID", "Bien", "Statut", "Début", "Fin" }, lignes);
             }
             SaisieConsole.AttendreEntree();
         }
@@ -63,14 +68,22 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
 
         private void AfficherListe(List<Locataire> locataires)
         {
-            foreach (Locataire locataire in locataires) AfficherLocataire(locataire);
-            if (locataires.Count == 0) Console.WriteLine("Aucun locataire trouvé.");
+            ConsoleUi.AnimerChargement("Chargement des locataires");
+            var lignes = new List<string[]>();
+            foreach (Locataire l in locataires)
+            {
+                lignes.Add(new[] { l.Id.ToString(), $"{l.Prenom} {l.Nom}", l.Telephone, l.Email });
+            }
+            ConsoleUi.AfficherTableau("Liste des locataires", new[] { "ID", "Nom complet", "Téléphone", "Courriel" }, lignes);
         }
 
         private void AfficherLocataire(Locataire locataire)
         {
-            Console.WriteLine(locataire.Id + " - " + locataire.Prenom + " " + locataire.Nom +
-                " - " + locataire.Telephone + " - " + locataire.Email);
+            var lignes = new List<string[]>
+            {
+                new[] { locataire.Id.ToString(), $"{locataire.Prenom} {locataire.Nom}", locataire.Telephone, locataire.Email }
+            };
+            ConsoleUi.AfficherTableau("Détail du locataire", new[] { "ID", "Nom complet", "Téléphone", "Courriel" }, lignes);
         }
     }
 }

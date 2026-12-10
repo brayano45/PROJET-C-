@@ -12,13 +12,18 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
 
         public void AfficherStatistiques()
         {
+            ConsoleUi.AnimerChargement("Calcul des statistiques");
             Statistiques statistiques = _controller.ConsulterStatistiques();
-            Console.WriteLine("Biens : " + statistiques.NombreTotalBiens);
-            Console.WriteLine("Biens disponibles : " + statistiques.NombreBiensDisponibles);
-            Console.WriteLine("Biens occupés : " + statistiques.NombreBiensOccupes);
-            Console.WriteLine("Propriétaires : " + statistiques.NombreProprietaires);
-            Console.WriteLine("Locataires : " + statistiques.NombreLocataires);
-            Console.WriteLine("Total des paiements : " + statistiques.MontantTotalPaiements + " FCFA");
+            var lignes = new System.Collections.Generic.List<string[]>
+            {
+                new[] { "Total des biens", statistiques.NombreTotalBiens.ToString() },
+                new[] { "Biens disponibles", statistiques.NombreBiensDisponibles.ToString() },
+                new[] { "Biens occupés", statistiques.NombreBiensOccupes.ToString() },
+                new[] { "Propriétaires", statistiques.NombreProprietaires.ToString() },
+                new[] { "Locataires", statistiques.NombreLocataires.ToString() },
+                new[] { "Total des paiements", $"{statistiques.MontantTotalPaiements:N0} FCFA" }
+            };
+            ConsoleUi.AfficherTableau("Statistiques de l'agence", new[] { "Indicateur", "Valeur" }, lignes);
             SaisieConsole.AttendreEntree();
         }
     }

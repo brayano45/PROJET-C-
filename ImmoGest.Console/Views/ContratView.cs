@@ -47,16 +47,38 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
 
         private void AfficherListe(List<ContratLocation> contrats)
         {
-            foreach (ContratLocation contrat in contrats) AfficherContrat(contrat);
-            if (contrats.Count == 0) Console.WriteLine("Aucun contrat trouvé.");
+            ConsoleUi.AnimerChargement("Chargement des contrats");
+            var lignes = new List<string[]>();
+            foreach (ContratLocation c in contrats)
+            {
+                lignes.Add(new[]
+                {
+                    c.Id.ToString(),
+                    $"Bien #{c.Bien.Id}",
+                    $"Locataire #{c.Locataire.Id}",
+                    c.Statut.ToString(),
+                    c.DateDebut.ToShortDateString(),
+                    c.DateFin.ToShortDateString()
+                });
+            }
+            ConsoleUi.AfficherTableau("Liste des contrats", new[] { "ID", "Bien", "Locataire", "Statut", "Début", "Fin" }, lignes);
         }
 
         private void AfficherContrat(ContratLocation contrat)
         {
-            Console.WriteLine(contrat.Id + " - Bien " + contrat.Bien.Id +
-                " - Locataire " + contrat.Locataire.Id + " - " + contrat.Statut +
-                " - " + contrat.DateDebut.ToShortDateString() + " au " +
-                contrat.DateFin.ToShortDateString());
+            var lignes = new List<string[]>
+            {
+                new[]
+                {
+                    contrat.Id.ToString(),
+                    $"Bien #{contrat.Bien.Id}",
+                    $"Locataire #{contrat.Locataire.Id}",
+                    contrat.Statut.ToString(),
+                    contrat.DateDebut.ToShortDateString(),
+                    contrat.DateFin.ToShortDateString()
+                }
+            };
+            ConsoleUi.AfficherTableau("Détail du contrat", new[] { "ID", "Bien", "Locataire", "Statut", "Début", "Fin" }, lignes);
         }
     }
 }

@@ -95,14 +95,37 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
 
         private void AfficherListe(List<BienImmobilier> biens)
         {
-            foreach (BienImmobilier bien in biens) AfficherBien(bien);
-            if (biens.Count == 0) Console.WriteLine("Aucun bien trouvé.");
+            ConsoleUi.AnimerChargement("Chargement des biens");
+            var lignes = new List<string[]>();
+            foreach (BienImmobilier bien in biens)
+            {
+                lignes.Add(new[]
+                {
+                    bien.Id.ToString(),
+                    bien.GetType().Name,
+                    bien.Adresse,
+                    $"{bien.Loyer:N0} FCFA",
+                    bien.Statut.ToString()
+                });
+            }
+
+            ConsoleUi.AfficherTableau("Liste des biens", new[] { "ID", "Type", "Adresse", "Loyer", "Statut" }, lignes);
         }
 
         private void AfficherBien(BienImmobilier bien)
         {
-            Console.WriteLine(bien.Id + " - " + bien.GetType().Name + " - " + bien.Adresse +
-                " - " + bien.Loyer + " FCFA - " + bien.Statut);
+            var lignes = new List<string[]>
+            {
+                new[]
+                {
+                    bien.Id.ToString(),
+                    bien.GetType().Name,
+                    bien.Adresse,
+                    $"{bien.Loyer:N0} FCFA",
+                    bien.Statut.ToString()
+                }
+            };
+            ConsoleUi.AfficherTableau("Détail du bien", new[] { "ID", "Type", "Adresse", "Loyer", "Statut" }, lignes);
         }
     }
 }

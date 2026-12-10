@@ -9,7 +9,11 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
         // Demande un texte à l'utilisateur.
         public static string LireTexte(string message)
         {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.Write("▶ ");
+            Console.ForegroundColor = ConsoleColor.White;
             Console.Write(message);
+            Console.ResetColor();
             return Console.ReadLine() ?? "";
         }
 
@@ -88,7 +92,9 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
         public static void AttendreEntree()
         {
             Console.WriteLine();
-            Console.WriteLine("Appuie sur Entrée pour continuer.");
+            Console.ForegroundColor = ConsoleColor.DarkRed;
+            Console.WriteLine("Appuie sur Entrée pour continuer...");
+            Console.ResetColor();
             Console.ReadLine();
         }
     }

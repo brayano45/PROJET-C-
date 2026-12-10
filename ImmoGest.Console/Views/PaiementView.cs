@@ -50,14 +50,34 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
 
         private void AfficherListe(List<Paiement> paiements)
         {
-            foreach (Paiement paiement in paiements) AfficherPaiement(paiement);
-            if (paiements.Count == 0) Console.WriteLine("Aucun paiement trouvé.");
+            ConsoleUi.AnimerChargement("Chargement des paiements");
+            var lignes = new List<string[]>();
+            foreach (Paiement p in paiements)
+            {
+                lignes.Add(new[]
+                {
+                    p.Id.ToString(),
+                    $"Contrat #{p.Contrat.Id}",
+                    $"{p.Montant:N0} FCFA",
+                    p.DatePaiement.ToShortDateString()
+                });
+            }
+            ConsoleUi.AfficherTableau("Liste des paiements", new[] { "ID", "Contrat", "Montant", "Date" }, lignes);
         }
 
         private void AfficherPaiement(Paiement paiement)
         {
-            Console.WriteLine(paiement.Id + " - Contrat " + paiement.Contrat.Id + " - " +
-                paiement.Montant + " FCFA - " + paiement.DatePaiement.ToShortDateString());
+            var lignes = new List<string[]>
+            {
+                new[]
+                {
+                    paiement.Id.ToString(),
+                    $"Contrat #{paiement.Contrat.Id}",
+                    $"{paiement.Montant:N0} FCFA",
+                    paiement.DatePaiement.ToShortDateString()
+                }
+            };
+            ConsoleUi.AfficherTableau("Détail du paiement", new[] { "ID", "Contrat", "Montant", "Date" }, lignes);
         }
     }
 }

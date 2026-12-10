@@ -35,9 +35,14 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
             else if (choix == 7)
             {
                 int id = SaisieConsole.LireEntier("Identifiant du propriétaire : ");
+                ConsoleUi.AnimerChargement("Chargement des biens du propriétaire");
                 List<BienImmobilier> biens = _controller.ConsulterBiens(id);
+                var lignes = new List<string[]>();
                 foreach (BienImmobilier bien in biens)
-                    Console.WriteLine(bien.Id + " - " + bien.GetType().Name + " - " + bien.Adresse);
+                {
+                    lignes.Add(new[] { bien.Id.ToString(), bien.GetType().Name, bien.Adresse, $"{bien.Loyer:N0} FCFA", bien.Statut.ToString() });
+                }
+                ConsoleUi.AfficherTableau($"Biens du propriétaire #{id}", new[] { "ID", "Type", "Adresse", "Loyer", "Statut" }, lignes);
             }
             SaisieConsole.AttendreEntree();
         }
@@ -63,14 +68,22 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
 
         private void AfficherListe(List<Proprietaire> proprietaires)
         {
-            foreach (Proprietaire proprietaire in proprietaires) AfficherProprietaire(proprietaire);
-            if (proprietaires.Count == 0) Console.WriteLine("Aucun propriétaire trouvé.");
+            ConsoleUi.AnimerChargement("Chargement des propriétaires");
+            var lignes = new List<string[]>();
+            foreach (Proprietaire p in proprietaires)
+            {
+                lignes.Add(new[] { p.Id.ToString(), $"{p.Prenom} {p.Nom}", p.Telephone, p.Email });
+            }
+            ConsoleUi.AfficherTableau("Liste des propriétaires", new[] { "ID", "Nom complet", "Téléphone", "Courriel" }, lignes);
         }
 
         private void AfficherProprietaire(Proprietaire proprietaire)
         {
-            Console.WriteLine(proprietaire.Id + " - " + proprietaire.Prenom + " " + proprietaire.Nom +
-                " - " + proprietaire.Telephone + " - " + proprietaire.Email);
+            var lignes = new List<string[]>
+            {
+                new[] { proprietaire.Id.ToString(), $"{proprietaire.Prenom} {proprietaire.Nom}", proprietaire.Telephone, proprietaire.Email }
+            };
+            ConsoleUi.AfficherTableau("Détail du propriétaire", new[] { "ID", "Nom complet", "Téléphone", "Courriel" }, lignes);
         }
     }
 }

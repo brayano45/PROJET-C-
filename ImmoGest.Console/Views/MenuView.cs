@@ -9,14 +9,16 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
         public void AfficherMenuPrincipal()
         {
             Console.Clear();
-            Console.WriteLine("=== IMMOGEST ===");
-            Console.WriteLine("1. Gérer les biens");
-            Console.WriteLine("2. Gérer les propriétaires");
-            Console.WriteLine("3. Gérer les locataires");
-            Console.WriteLine("4. Gérer les contrats");
-            Console.WriteLine("5. Gérer les paiements");
-            Console.WriteLine("6. Voir les statistiques");
-            Console.WriteLine("0. Quitter");
+            ConsoleUi.AfficherBanniere("IMMOGEST - GESTION IMMOBILIÈRE", animer: true);
+            Console.WriteLine();
+            ConsoleUi.AfficherOptionMenu("1", "Gérer les biens");
+            ConsoleUi.AfficherOptionMenu("2", "Gérer les propriétaires");
+            ConsoleUi.AfficherOptionMenu("3", "Gérer les locataires");
+            ConsoleUi.AfficherOptionMenu("4", "Gérer les contrats");
+            ConsoleUi.AfficherOptionMenu("5", "Gérer les paiements");
+            ConsoleUi.AfficherOptionMenu("6", "Voir les statistiques");
+            ConsoleUi.AfficherOptionMenu("0", "Quitter");
+            Console.WriteLine();
         }
 
         // Demande le numéro de la rubrique à ouvrir.
@@ -28,13 +30,14 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
         // Affiche un message d'erreur sans fermer l'application.
         public void AfficherErreur(string message)
         {
-            Console.WriteLine("Erreur : " + message);
+            ConsoleUi.AfficherErreur(message);
         }
 
         // Affiche le message de fin.
         public void AfficherAuRevoir()
         {
-            Console.WriteLine("À bientôt dans ImmoGest.");
+            ConsoleUi.AnimerChargement("Fermeture d'ImmoGest", 350);
+            ConsoleUi.AfficherSucces("À bientôt dans ImmoGest.");
         }
     }
 }

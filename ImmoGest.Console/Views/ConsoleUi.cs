@@ -14,11 +14,12 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
         public static void AfficherBanniere(string titre, bool animer = false)
         {
             string texte = $"  {titre.ToUpperInvariant()}  ";
-            int largeur = Math.Max(texte.Length + 4, 44);
+            int largeur = Math.Max(texte.Length + 8, 64);
             string bordure = new string('═', largeur);
 
             Console.ForegroundColor = ConsoleColor.Red;
             Console.WriteLine($"╔{bordure}╗");
+            Console.WriteLine($"║{new string(' ', largeur)}║");
 
             int paddingTotal = largeur - texte.Length;
             int padLeft = paddingTotal / 2;
@@ -46,6 +47,7 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
                 Console.WriteLine("║");
             }
 
+            Console.WriteLine($"║{new string(' ', largeur)}║");
             Console.WriteLine($"╚{bordure}╝");
             Console.ResetColor();
         }

@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using GestionImmobiliereGroup3.ConsoleApp.Controllers;
+using GestionImmobiliereGroup3.Services;
 using GestionImmobiliereGroup3.Models;
 
 namespace GestionImmobiliereGroup3.ConsoleApp.Views
@@ -8,28 +8,28 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
     // Demande les informations des contrats et affiche leur état.
     public class ContratView
     {
-        private ContratController _controller;
-        public ContratView(ContratController controller) { _controller = controller; }
+        private IContratService _service;
+        public ContratView(IContratService service) { _service = service; }
 
         public void AfficherMenu()
         {
             Console.WriteLine("1. Lister  2. Créer  3. Résilier  4. Clôturer  5. Consulter");
             int choix = SaisieConsole.LireEntier("Ton choix : ");
-            if (choix == 1) AfficherListe(_controller.ListerContrats());
+            if (choix == 1) AfficherListe(_service.ListerContrats());
             else if (choix == 2) SaisirCreationContrat();
             else if (choix == 3)
             {
-                AfficherContrat(_controller.ResilierContrat(
+                AfficherContrat(_service.ResilierContrat(
                     SaisieConsole.LireEntier("Identifiant du contrat : ")));
             }
             else if (choix == 4)
             {
-                AfficherContrat(_controller.CloturerContrat(
+                AfficherContrat(_service.CloturerContrat(
                     SaisieConsole.LireEntier("Identifiant du contrat : ")));
             }
             else if (choix == 5)
             {
-                AfficherContrat(_controller.ConsulterContrat(
+                AfficherContrat(_service.ConsulterContrat(
                     SaisieConsole.LireEntier("Identifiant du contrat : ")));
             }
             SaisieConsole.AttendreEntree();
@@ -42,43 +42,21 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
             DateTime debut = SaisieConsole.LireDate("Date de début : ");
             DateTime fin = SaisieConsole.LireDate("Date de fin : ");
             decimal loyer = SaisieConsole.LireDecimal("Loyer : ");
-            AfficherContrat(_controller.CreerContrat(bienId, locataireId, debut, fin, loyer));
+            AfficherContrat(_service.CreerContrat(bienId, locataireId, debut, fin, loyer));
         }
 
         private void AfficherListe(List<ContratLocation> contrats)
         {
-            ConsoleUi.AnimerChargement("Chargement des contrats");
-            var lignes = new List<string[]>();
-            foreach (ContratLocation c in contrats)
-            {
-                lignes.Add(new[]
-                {
-                    c.Id.ToString(),
-                    $"Bien #{c.Bien.Id}",
-                    $"Locataire #{c.Locataire.Id}",
-                    c.Statut.ToString(),
-                    c.DateDebut.ToShortDateString(),
-                    c.DateFin.ToShortDateString()
-                });
-            }
-            ConsoleUi.AfficherTableau("Liste des contrats", new[] { "ID", "Bien", "Locataire", "Statut", "Début", "Fin" }, lignes);
+            foreach (ContratLocation contrat in contrats) AfficherContrat(contrat);
+            if (contrats.Count == 0) Console.WriteLine("Aucun contrat trouvé.");
         }
 
         private void AfficherContrat(ContratLocation contrat)
         {
-            var lignes = new List<string[]>
-            {
-                new[]
-                {
-                    contrat.Id.ToString(),
-                    $"Bien #{contrat.Bien.Id}",
-                    $"Locataire #{contrat.Locataire.Id}",
-                    contrat.Statut.ToString(),
-                    contrat.DateDebut.ToShortDateString(),
-                    contrat.DateFin.ToShortDateString()
-                }
-            };
-            ConsoleUi.AfficherTableau("Détail du contrat", new[] { "ID", "Bien", "Locataire", "Statut", "Début", "Fin" }, lignes);
+            Console.WriteLine(contrat.Id + " - Bien " + contrat.Bien.Id +
+                " - Locataire " + contrat.Locataire.Id + " - " + contrat.Statut +
+                " - " + contrat.DateDebut.ToShortDateString() + " au " +
+                contrat.DateFin.ToShortDateString());
         }
     }
 }

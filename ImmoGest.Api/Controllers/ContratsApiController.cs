@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using GestionImmobiliereGroup3.Api.DTOs;
-using GestionImmobiliereGroup3.Api.Mappings;
+using GestionImmobiliereGroup3.Exceptions;
+using GestionImmobiliereGroup3.Api.Models.Requests;
 using GestionImmobiliereGroup3.Models;
 using GestionImmobiliereGroup3.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +11,7 @@ namespace GestionImmobiliereGroup3.Api.Controllers
     // Reçoit les requêtes HTTP qui concernent les contrats.
     [ApiController]
     [Route("api/contrats")]
-    public class ContratsApiController : ApiControllerBase
+    public class ContratsApiController : ControllerBase
     {
         private IContratService _contratService;
         private IPaiementService _paiementService;
@@ -24,109 +24,145 @@ namespace GestionImmobiliereGroup3.Api.Controllers
 
         // Crée un contrat pour un bien disponible et un locataire existant.
         [HttpPost]
-        public ActionResult<ContratResponseDto> Creer(CreerContratDto dto)
+        public IActionResult Creer([FromBody] ContratRequest request)
         {
             try
             {
                 ContratLocation contrat = _contratService.CreerContrat(
-                    dto.BienId, dto.LocataireId, dto.DateDebut, dto.DateFin, dto.Loyer);
-                return CreatedAtAction(nameof(Consulter), new { id = contrat.Id },
-                    DtoMapper.ToDto(contrat));
+                    request.BienId, request.LocataireId, request.DateDebut, request.DateFin, request.Loyer);
+                return StatusCode(201, contrat);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<ContratResponseDto>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
 
         // Retourne tous les contrats enregistrés.
         [HttpGet]
-        public ActionResult<List<ContratResponseDto>> Lister()
+        public IActionResult Lister()
         {
             try
             {
                 List<ContratLocation> contrats = _contratService.ListerContrats();
-                List<ContratResponseDto> reponses = new List<ContratResponseDto>();
-
-                foreach (ContratLocation contrat in contrats)
-                {
-                    reponses.Add(DtoMapper.ToDto(contrat));
-                }
-
-                return Ok(reponses);
+                return StatusCode(200, contrats);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<List<ContratResponseDto>>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
 
         // Retourne un contrat à partir de son identifiant.
         [HttpGet("{id:int}")]
-        public ActionResult<ContratResponseDto> Consulter(int id)
+        public IActionResult Consulter(int id)
         {
             try
             {
                 ContratLocation contrat = _contratService.ConsulterContrat(id);
-                return Ok(DtoMapper.ToDto(contrat));
+                return StatusCode(200, contrat);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<ContratResponseDto>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
 
         // Résilie un contrat actif.
         [HttpPatch("{id:int}/resiliation")]
-        public ActionResult<ContratResponseDto> Resilier(int id)
+        public IActionResult Resilier(int id)
         {
             try
             {
                 ContratLocation contrat = _contratService.ResilierContrat(id);
-                return Ok(DtoMapper.ToDto(contrat));
+                return StatusCode(200, contrat);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<ContratResponseDto>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
 
         // Termine un contrat actif.
         [HttpPatch("{id:int}/cloture")]
-        public ActionResult<ContratResponseDto> Cloturer(int id)
+        public IActionResult Cloturer(int id)
         {
             try
             {
                 ContratLocation contrat = _contratService.CloturerContrat(id);
-                return Ok(DtoMapper.ToDto(contrat));
+                return StatusCode(200, contrat);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<ContratResponseDto>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
 
         // Retourne les paiements d'un contrat et leur total.
         [HttpGet("{id:int}/paiements")]
-        public ActionResult<PaiementsContratResponseDto> ConsulterPaiements(int id)
+        public IActionResult ConsulterPaiements(int id)
         {
             try
             {
                 List<Paiement> paiements = _paiementService.ConsulterPaiementsContrat(id);
-                PaiementsContratResponseDto reponse = new PaiementsContratResponseDto();
-                reponse.ContratId = id;
-                reponse.Total = _paiementService.CalculerTotalContrat(id);
-
-                foreach (Paiement paiement in paiements)
+                return StatusCode(200, new
                 {
-                    reponse.Paiements.Add(DtoMapper.ToDto(paiement));
-                }
-
-                return Ok(reponse);
+                    ContratId = id,
+                    Paiements = paiements,
+                    Total = _paiementService.CalculerTotalContrat(id)
+                });
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<PaiementsContratResponseDto>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
     }

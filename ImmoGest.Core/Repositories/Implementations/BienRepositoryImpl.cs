@@ -12,10 +12,29 @@ namespace GestionImmobiliereGroup3.Repositories.Implementations
         private List<BienImmobilier> _biens;
         private int _dernierId;
 
-        public BienRepositoryImpl()
+        public BienRepositoryImpl(IProprietaireRepository proprietaireRepository)
         {
             _biens = new List<BienImmobilier>();
             _dernierId = 0;
+
+            // Les biens référencent les propriétaires du même repository.
+            Proprietaire paul = proprietaireRepository.TrouverParId(1)!;
+            Proprietaire marie = proprietaireRepository.TrouverParId(2)!;
+            Proprietaire luc = proprietaireRepository.TrouverParId(3)!;
+            Proprietaire anne = proprietaireRepository.TrouverParId(4)!;
+
+            Ajouter(new Appartement(GenererId(), "Akwa, Douala", "Studio", 50000, paul, 1, false));
+            Ajouter(new Appartement(GenererId(), "Bonamoussadi, Douala", "Deux pièces", 85000, paul, 2, false));
+            Ajouter(new Appartement(GenererId(), "Makepe, Douala", "Trois pièces", 120000, paul, 3, true));
+            Ajouter(new Appartement(GenererId(), "Bastos, Yaoundé", "Appartement meublé", 180000, marie, 2, true));
+            Ajouter(new Appartement(GenererId(), "Mvan, Yaoundé", "Studio", 45000, luc, 0, false));
+            Ajouter(new Appartement(GenererId(), "Essos, Yaoundé", "Deux chambres", 90000, anne, 1, false));
+
+            Ajouter(new Maison(GenererId(), "Logpom, Douala", "Maison familiale", 150000, paul, 1, true));
+            Ajouter(new Maison(GenererId(), "Bonaberi, Douala", "Maison de plain-pied", 100000, paul, 0, false));
+            Ajouter(new Maison(GenererId(), "Odza, Yaoundé", "Villa avec jardin", 250000, marie, 1, true));
+            Ajouter(new Maison(GenererId(), "Nkoabang, Yaoundé", "Maison de trois chambres", 130000, luc, 0, true));
+            Ajouter(new Maison(GenererId(), "Kribi centre", "Maison proche de la plage", 200000, anne, 1, true));
         }
 
         // Incrémente le compteur et retourne le nouvel identifiant.

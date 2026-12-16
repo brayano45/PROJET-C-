@@ -1,9 +1,12 @@
 using GestionImmobiliereGroup3.Enums;
+using System.Text.Json.Serialization;
 
 namespace GestionImmobiliereGroup3.Models
 {
     // Définit les informations communes à tous les biens gérés par l'agence.
     // Un bien concret est une maison ou un appartement.
+    [JsonDerivedType(typeof(Maison))]
+    [JsonDerivedType(typeof(Appartement))]
     public abstract class BienImmobilier
     {
         // Identifiant attribué au bien lors de sa création.

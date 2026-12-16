@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using GestionImmobiliereGroup3.Api.DTOs;
-using GestionImmobiliereGroup3.Api.Mappings;
+using GestionImmobiliereGroup3.Exceptions;
+using GestionImmobiliereGroup3.Api.Models.Requests;
 using GestionImmobiliereGroup3.Enums;
 using GestionImmobiliereGroup3.Models;
 using GestionImmobiliereGroup3.Services;
@@ -12,7 +12,7 @@ namespace GestionImmobiliereGroup3.Api.Controllers
     // Reçoit les requêtes HTTP qui concernent les biens.
     [ApiController]
     [Route("api/biens")]
-    public class BiensApiController : ApiControllerBase
+    public class BiensApiController : ControllerBase
     {
         private IBienService _bienService;
 
@@ -23,23 +23,23 @@ namespace GestionImmobiliereGroup3.Api.Controllers
 
         // Crée une maison ou un appartement selon le type reçu.
         [HttpPost]
-        public ActionResult<BienResponseDto> Ajouter(CreerBienDto dto)
+        public IActionResult Ajouter([FromBody] BienRequest request)
         {
             try
             {
                 BienImmobilier bien;
 
-                if (dto.Type == "Maison")
+                if (request.Type == "Maison")
                 {
-                    bien = _bienService.AjouterMaison(dto.Adresse, dto.Description,
-                        dto.Loyer, dto.ProprietaireId, dto.NombreEtages ?? 0,
-                        dto.AvecJardin ?? false);
+                    bien = _bienService.AjouterMaison(request.Adresse, request.Description,
+                        request.Loyer, request.ProprietaireId, request.NombreEtages ?? 0,
+                        request.AvecJardin ?? false);
                 }
-                else if (dto.Type == "Appartement")
+                else if (request.Type == "Appartement")
                 {
-                    bien = _bienService.AjouterAppartement(dto.Adresse, dto.Description,
-                        dto.Loyer, dto.ProprietaireId, dto.Etage ?? 0,
-                        dto.AvecAscenseur ?? false);
+                    bien = _bienService.AjouterAppartement(request.Adresse, request.Description,
+                        request.Loyer, request.ProprietaireId, request.Etage ?? 0,
+                        request.AvecAscenseur ?? false);
                 }
                 else
                 {
@@ -47,18 +47,25 @@ namespace GestionImmobiliereGroup3.Api.Controllers
                         "Le type doit être Maison ou Appartement.");
                 }
 
-                BienResponseDto reponse = DtoMapper.ToDto(bien);
-                return CreatedAtAction(nameof(Consulter), new { id = bien.Id }, reponse);
+                return StatusCode(201, bien);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<BienResponseDto>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
 
         // Retourne tous les biens ou applique les critères de recherche reçus.
         [HttpGet]
-        public ActionResult<List<BienResponseDto>> Lister(
+        public IActionResult Lister(
             [FromQuery] string? type = null,
             [FromQuery] string? adresse = null,
             [FromQuery] StatutBien? statut = null)
@@ -66,39 +73,48 @@ namespace GestionImmobiliereGroup3.Api.Controllers
             try
             {
                 List<BienImmobilier> biens = _bienService.RechercherBiens(type, adresse, statut);
-                List<BienResponseDto> reponses = new List<BienResponseDto>();
-
-                foreach (BienImmobilier bien in biens)
-                {
-                    reponses.Add(DtoMapper.ToDto(bien));
-                }
-
-                return Ok(reponses);
+                return StatusCode(200, biens);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<List<BienResponseDto>>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
 
         // Retourne un bien à partir de son identifiant.
         [HttpGet("{id:int}")]
-        public ActionResult<BienResponseDto> Consulter(int id)
+        public IActionResult Consulter(int id)
         {
             try
             {
                 BienImmobilier bien = _bienService.ConsulterBien(id);
-                return Ok(DtoMapper.ToDto(bien));
+                return StatusCode(200, bien);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<BienResponseDto>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
 
         // Modifie les informations d'une maison ou d'un appartement.
         [HttpPut("{id:int}")]
-        public ActionResult<BienResponseDto> Modifier(int id, ModifierBienDto dto)
+        public IActionResult Modifier(int id, [FromBody] BienRequest request)
         {
             try
             {
@@ -106,20 +122,28 @@ namespace GestionImmobiliereGroup3.Api.Controllers
 
                 if (bien.GetType() == typeof(Maison))
                 {
-                    Maison maison = _bienService.ModifierMaison(id, dto.Adresse,
-                        dto.Description, dto.Loyer, dto.NombreEtages ?? 0,
-                        dto.AvecJardin ?? false);
-                    return Ok(DtoMapper.ToDto(maison));
+                    Maison maison = _bienService.ModifierMaison(id, request.Adresse,
+                        request.Description, request.Loyer, request.NombreEtages ?? 0,
+                        request.AvecJardin ?? false);
+                    return StatusCode(200, maison);
                 }
 
-                Appartement appartement = _bienService.ModifierAppartement(id, dto.Adresse,
-                    dto.Description, dto.Loyer, dto.Etage ?? 0,
-                    dto.AvecAscenseur ?? false);
-                return Ok(DtoMapper.ToDto(appartement));
+                Appartement appartement = _bienService.ModifierAppartement(id, request.Adresse,
+                    request.Description, request.Loyer, request.Etage ?? 0,
+                    request.AvecAscenseur ?? false);
+                return StatusCode(200, appartement);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<BienResponseDto>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
 
@@ -130,11 +154,19 @@ namespace GestionImmobiliereGroup3.Api.Controllers
             try
             {
                 _bienService.SupprimerBien(id);
-                return NoContent();
+                return StatusCode(204);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
     }

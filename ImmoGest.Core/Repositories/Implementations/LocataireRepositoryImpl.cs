@@ -15,6 +15,12 @@ namespace GestionImmobiliereGroup3.Repositories.Implementations
         {
             _locataires = new List<Locataire>();
             _dernierId = 0;
+
+            Ajouter(new Locataire(GenererId(), "Nana", "Alice", "670000001", "alice@example.com"));
+            Ajouter(new Locataire(GenererId(), "Fouda", "Jean", "670000002", "jean@example.com"));
+            Ajouter(new Locataire(GenererId(), "Meka", "Sophie", "670000003", "sophie@example.com"));
+            Ajouter(new Locataire(GenererId(), "Talla", "Eric", "670000004", "eric@example.com"));
+            Ajouter(new Locataire(GenererId(), "Etoa", "Julie", "670000005", "julie@example.com"));
         }
 
         // Incrémente le compteur et retourne le nouvel identifiant.

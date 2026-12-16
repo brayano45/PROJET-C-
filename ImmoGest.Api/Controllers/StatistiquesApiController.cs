@@ -1,6 +1,5 @@
 using System;
-using GestionImmobiliereGroup3.Api.DTOs;
-using GestionImmobiliereGroup3.Api.Mappings;
+using GestionImmobiliereGroup3.Exceptions;
 using GestionImmobiliereGroup3.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,7 +8,7 @@ namespace GestionImmobiliereGroup3.Api.Controllers
     // Reçoit les requêtes HTTP qui demandent les statistiques de l'agence.
     [ApiController]
     [Route("api/statistiques")]
-    public class StatistiquesApiController : ApiControllerBase
+    public class StatistiquesApiController : ControllerBase
     {
         private IStatistiqueService _statistiqueService;
 
@@ -20,15 +19,23 @@ namespace GestionImmobiliereGroup3.Api.Controllers
 
         // Retourne les statistiques courantes.
         [HttpGet]
-        public ActionResult<StatistiquesResponseDto> Consulter()
+        public IActionResult Consulter()
         {
             try
             {
-                return Ok(DtoMapper.ToDto(_statistiqueService.ConsulterStatistiques()));
+                return StatusCode(200, _statistiqueService.ConsulterStatistiques());
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<StatistiquesResponseDto>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
     }

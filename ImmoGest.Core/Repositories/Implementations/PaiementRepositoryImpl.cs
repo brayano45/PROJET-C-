@@ -11,10 +11,16 @@ namespace GestionImmobiliereGroup3.Repositories.Implementations
         private List<Paiement> _paiements;
         private int _dernierId;
 
-        public PaiementRepositoryImpl()
+        public PaiementRepositoryImpl(IContratRepository contratRepository)
         {
             _paiements = new List<Paiement>();
             _dernierId = 0;
+
+            // Un premier paiement pour chacun des quatre contrats de départ.
+            foreach (ContratLocation contrat in contratRepository.TrouverTous())
+            {
+                Ajouter(new Paiement(GenererId(), contrat, contrat.Loyer, contrat.DateDebut));
+            }
         }
 
         // Incrémente le compteur et retourne le nouvel identifiant.

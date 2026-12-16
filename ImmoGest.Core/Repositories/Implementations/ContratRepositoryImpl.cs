@@ -12,10 +12,31 @@ namespace GestionImmobiliereGroup3.Repositories.Implementations
         private List<ContratLocation> _contrats;
         private int _dernierId;
 
-        public ContratRepositoryImpl()
+        public ContratRepositoryImpl(IBienRepository bienRepository,
+            ILocataireRepository locataireRepository)
         {
             _contrats = new List<ContratLocation>();
             _dernierId = 0;
+
+            // Quatre contrats utilisent les biens et locataires déjà enregistrés.
+            // Les dates suivent le mois de démarrage de l'application.
+            DateTime debut = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+            List<BienImmobilier> biens = bienRepository.TrouverTous();
+            List<Locataire> locataires = locataireRepository.TrouverTous();
+
+            Ajouter(new ContratLocation(GenererId(), biens[0], locataires[0],
+                debut, debut.AddYears(1), biens[0].Loyer));
+            Ajouter(new ContratLocation(GenererId(), biens[1], locataires[1],
+                debut, debut.AddYears(1), biens[1].Loyer));
+            Ajouter(new ContratLocation(GenererId(), biens[6], locataires[2],
+                debut, debut.AddYears(1), biens[6].Loyer));
+            Ajouter(new ContratLocation(GenererId(), biens[7], locataires[3],
+                debut, debut.AddYears(1), biens[7].Loyer));
+
+            foreach (ContratLocation contrat in _contrats)
+            {
+                contrat.Bien.MarquerOccupe();
+            }
         }
 
         // Incrémente le compteur et retourne le nouvel identifiant.

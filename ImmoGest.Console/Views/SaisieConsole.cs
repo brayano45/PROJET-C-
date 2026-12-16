@@ -9,11 +9,7 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
         // Demande un texte à l'utilisateur.
         public static string LireTexte(string message)
         {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.Write("▶ ");
-            Console.ForegroundColor = ConsoleColor.White;
             Console.Write(message);
-            Console.ResetColor();
             return Console.ReadLine() ?? "";
         }
 
@@ -21,20 +17,10 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
         public static int LireEntier(string message)
         {
             int valeur;
-            bool valide = false;
-
-            do
+            while (!int.TryParse(LireTexte(message), out valeur))
             {
-                string texte = LireTexte(message);
-                valide = int.TryParse(texte, out valeur);
-
-                if (!valide)
-                {
-                    Console.WriteLine("Saisis un nombre entier.");
-                }
+                Console.WriteLine("Saisis un nombre entier.");
             }
-            while (!valide);
-
             return valeur;
         }
 
@@ -42,42 +28,22 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
         public static decimal LireDecimal(string message)
         {
             decimal valeur;
-            bool valide = false;
-
-            do
+            while (!decimal.TryParse(LireTexte(message), out valeur))
             {
-                string texte = LireTexte(message);
-                valide = decimal.TryParse(texte, NumberStyles.Number,
-                    CultureInfo.CurrentCulture, out valeur);
-
-                if (!valide)
-                {
-                    Console.WriteLine("Saisis un montant valide.");
-                }
+                Console.WriteLine("Saisis un montant valide.");
             }
-            while (!valide);
-
             return valeur;
         }
 
-        // Demande une date et recommence si la saisie n'est pas valide.
+        // Utilise le format français affiché dans les menus.
         public static DateTime LireDate(string message)
         {
             DateTime valeur;
-            bool valide = false;
-
-            do
+            while (!DateTime.TryParseExact(LireTexte(message), "dd/MM/yyyy",
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out valeur))
             {
-                string texte = LireTexte(message);
-                valide = DateTime.TryParse(texte, out valeur);
-
-                if (!valide)
-                {
-                    Console.WriteLine("Saisis une date valide, par exemple 25/12/2026.");
-                }
+                Console.WriteLine("Saisis une date au format jj/mm/aaaa, par exemple 25/12/2026.");
             }
-            while (!valide);
-
             return valeur;
         }
 
@@ -92,9 +58,7 @@ namespace GestionImmobiliereGroup3.ConsoleApp.Views
         public static void AttendreEntree()
         {
             Console.WriteLine();
-            Console.ForegroundColor = ConsoleColor.DarkRed;
-            Console.WriteLine("Appuie sur Entrée pour continuer...");
-            Console.ResetColor();
+            Console.WriteLine("Appuie sur Entrée pour continuer.");
             Console.ReadLine();
         }
     }

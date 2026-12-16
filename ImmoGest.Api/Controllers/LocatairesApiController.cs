@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using GestionImmobiliereGroup3.Api.DTOs;
-using GestionImmobiliereGroup3.Api.Mappings;
+using GestionImmobiliereGroup3.Exceptions;
+using GestionImmobiliereGroup3.Api.Models.Requests;
 using GestionImmobiliereGroup3.Models;
 using GestionImmobiliereGroup3.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +11,7 @@ namespace GestionImmobiliereGroup3.Api.Controllers
     // Reçoit les requêtes HTTP qui concernent les locataires.
     [ApiController]
     [Route("api/locataires")]
-    public class LocatairesApiController : ApiControllerBase
+    public class LocatairesApiController : ControllerBase
     {
         private ILocataireService _locataireService;
 
@@ -22,24 +22,31 @@ namespace GestionImmobiliereGroup3.Api.Controllers
 
         // Crée un locataire.
         [HttpPost]
-        public ActionResult<LocataireResponseDto> Ajouter(CreerLocataireDto dto)
+        public IActionResult Ajouter([FromBody] LocataireRequest request)
         {
             try
             {
                 Locataire locataire = _locataireService.AjouterLocataire(
-                    dto.Nom, dto.Prenom, dto.Telephone, dto.Email);
-                return CreatedAtAction(nameof(Consulter), new { id = locataire.Id },
-                    DtoMapper.ToDto(locataire));
+                    request.Nom, request.Prenom, request.Telephone, request.Email);
+                return StatusCode(201, locataire);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<LocataireResponseDto>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
 
         // Retourne les locataires, avec un filtre par nom si demandé.
         [HttpGet]
-        public ActionResult<List<LocataireResponseDto>> Lister([FromQuery] string? nom = null)
+        public IActionResult Lister([FromQuery] string? nom = null)
         {
             try
             {
@@ -53,50 +60,66 @@ namespace GestionImmobiliereGroup3.Api.Controllers
                 {
                     locataires = _locataireService.RechercherLocataires(nom);
                 }
-
-                List<LocataireResponseDto> reponses = new List<LocataireResponseDto>();
-
-                foreach (Locataire locataire in locataires)
-                {
-                    reponses.Add(DtoMapper.ToDto(locataire));
-                }
-
-                return Ok(reponses);
+                return StatusCode(200, locataires);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<List<LocataireResponseDto>>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
 
         // Retourne un locataire à partir de son identifiant.
         [HttpGet("{id:int}")]
-        public ActionResult<LocataireResponseDto> Consulter(int id)
+        public IActionResult Consulter(int id)
         {
             try
             {
                 Locataire locataire = _locataireService.ConsulterLocataire(id);
-                return Ok(DtoMapper.ToDto(locataire));
+                return StatusCode(200, locataire);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<LocataireResponseDto>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
 
         // Modifie les coordonnées d'un locataire.
         [HttpPut("{id:int}")]
-        public ActionResult<LocataireResponseDto> Modifier(int id, ModifierLocataireDto dto)
+        public IActionResult Modifier(int id, [FromBody] LocataireRequest request)
         {
             try
             {
                 Locataire locataire = _locataireService.ModifierLocataire(
-                    id, dto.Nom, dto.Prenom, dto.Telephone, dto.Email);
-                return Ok(DtoMapper.ToDto(locataire));
+                    id, request.Nom, request.Prenom, request.Telephone, request.Email);
+                return StatusCode(200, locataire);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<LocataireResponseDto>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
 
@@ -107,33 +130,42 @@ namespace GestionImmobiliereGroup3.Api.Controllers
             try
             {
                 _locataireService.SupprimerLocataire(id);
-                return NoContent();
+                return StatusCode(204);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
 
         // Retourne les contrats signés par un locataire.
         [HttpGet("{id:int}/contrats")]
-        public ActionResult<List<ContratResponseDto>> ConsulterContrats(int id)
+        public IActionResult ConsulterContrats(int id)
         {
             try
             {
                 List<ContratLocation> contrats = _locataireService.ConsulterContrats(id);
-                List<ContratResponseDto> reponses = new List<ContratResponseDto>();
-
-                foreach (ContratLocation contrat in contrats)
-                {
-                    reponses.Add(DtoMapper.ToDto(contrat));
-                }
-
-                return Ok(reponses);
+                return StatusCode(200, contrats);
             }
-            catch (Exception exception)
+            catch (NotFoundException exception)
             {
-                return RetournerErreur<List<ContratResponseDto>>(exception);
+                return StatusCode(404, exception.Message);
+            }
+            catch (ValidationException exception)
+            {
+                return StatusCode(400, exception.Message);
+            }
+            catch (BusinessRuleException exception)
+            {
+                return StatusCode(400, exception.Message);
             }
         }
     }
